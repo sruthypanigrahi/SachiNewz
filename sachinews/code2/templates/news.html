@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sachi News - Latest News</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .article { border: 1px solid #ddd; margin: 10px 0; padding: 15px; border-radius: 5px; }
+        .title { font-size: 18px; font-weight: bold; color: #333; }
+        .source { color: #666; font-size: 14px; }
+        .description { margin: 10px 0; }
+        .url { color: #0066cc; text-decoration: none; }
+        .header { text-align: center; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📰 Sachi News</h1>
+        <p style="font-size: 18px; color: #0066cc; margin-bottom: 20px;">Hey, Welcome to Sachi News!</p>
+        <p>Last updated: {{last_updated}}</p>
+        <p>Total articles: {{count}}</p>
+        <button onclick="playBrief()" style="padding: 10px 20px; font-size: 16px; margin: 10px;">🔊 Listen to News Brief</button>
+        <button onclick="getBrief()" style="padding: 10px 20px; font-size: 16px; margin: 10px;">📝 Read Brief</button>
+        <div id="brief-text" style="margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 5px; display: none;"></div>
+    </div>
+    
+    {% for article in articles %}
+    <div class="article">
+        <div class="title">{{article.title}}</div>
+        <div class="source">Source: {{article.source}} | {{article.published_at}}</div>
+        <div class="description">{{article.description}}</div>
+        <a href="{{article.url}}" target="_blank" class="url">Read full article →</a>
+    </div>
+    {% endfor %}
+    <script>
+        function getBrief() {
+            fetch('/news/brief')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('brief-text').innerHTML = data.brief;
+                    document.getElementById('brief-text').style.display = 'block';
+                });
+        }
+        
+        function playBrief() {
+            const audio = new Audio('/news/speak');
+            audio.play();
+        }
+        
+        // Auto-speak welcome message when page loads
+        function autoSpeak() {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel(); // Clear any existing speech
+                const utterance = new SpeechSynthesisUtterance('Hey, Welcome to Sachi News!');
+                utterance.rate = 0.8;
+                utterance.volume = 1.0;
+                utterance.pitch = 1.0;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Try multiple events to ensure speech works
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(autoSpeak, 500);
+        });
+        
+        window.addEventListener('load', function() {
+            setTimeout(autoSpeak, 800);
+        });
+        
+        // Fallback - speak on first user interaction
+        document.addEventListener('click', function() {
+            autoSpeak();
+        }, { once: true });
+    </script>
+</body>
+</html>
